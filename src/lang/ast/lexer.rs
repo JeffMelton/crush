@@ -84,7 +84,13 @@ impl<'input> Lexer<'input> {
                     None => return Some(Err(LexicalError::UnexpectedEOFWithSuggestion('\n'))),
                 },
 
-                Some((_, '!')) => return Some(Err(LexicalError::UnexpectedCharacter('!'))),
+                Some((i, '!')) => match self.chars.peek() {
+                    Some((_, '=')) => {
+                        self.chars.next();
+                        return Some(Token::ComparisonOperator("!=", Location::new(i, i + 2)).into());
+                    }
+                    _ => return Some(Token::Bang(Location::from(i)).into()),
+                },
 
                 Some((i, '@')) => {
                     let cc2 = self.chars.peek();
@@ -97,7 +103,33 @@ impl<'input> Lexer<'input> {
                     }
                 }
 
-                Some((i, '=')) => return Some(Token::Equals(Location::from(i)).into()),
+                Some((i, '<')) => match self.chars.peek() {
+                    Some((_, '=')) => {
+                        self.chars.next();
+                        return Some(Token::ComparisonOperator("<=", Location::new(i, i + 2)).into());
+                    }
+                    _ => return Some(Token::ComparisonOperator("<", Location::from(i)).into()),
+                },
+
+                Some((i, '>')) => match self.chars.peek() {
+                    Some((_, '=')) => {
+                        self.chars.next();
+                        return Some(Token::ComparisonOperator(">=", Location::new(i, i + 2)).into());
+                    }
+                    _ => return Some(Token::ComparisonOperator(">", Location::from(i)).into()),
+                },
+
+                Some((i, '=')) => match self.chars.peek() {
+                    Some((_, '=')) => {
+                        self.chars.next();
+                        return Some(Token::LogicalOperator("==", Location::new(i, i + 2)).into());
+                    }
+                    Some((_, '~')) => {
+                        self.chars.next();
+                        return Some(Token::ComparisonOperator("=~", Location::new(i, i + 2)).into());
+                    }
+                    _ => return Some(Token::Equals(Location::from(i)).into()),
+                },
 
                 Some((i, '#')) => {
                     let mut end_idx = i;
