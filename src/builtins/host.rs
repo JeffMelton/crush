@@ -361,7 +361,7 @@ mod linux {
         long = "host:threads accepts no arguments.")]
     pub struct Threads {}
 
-    fn threads(mut context: CommandContext) -> CrushResult<()> {
+    fn threads(context: CommandContext) -> CrushResult<()> {
         let mut sys = System::new_all();
         sys.refresh_all();
         let output = context.output.initialize(&THREADS_OUTPUT_TYPE)?;

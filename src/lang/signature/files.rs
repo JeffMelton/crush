@@ -1,7 +1,7 @@
 use crate::lang::data::binary::binary_channel;
-use crate::lang::errors::{CrushError, CrushResult, argument_error, command_error, data_error};
+use crate::lang::errors::{CrushError, CrushResult, command_error};
 use crate::lang::pipe::ValueSender;
-use crate::lang::value::{Value, ValueType};
+use crate::lang::value::Value;
 use crate::util::file::cwd;
 use crate::util::glob::Glob;
 use crate::util::regex::RegexFileMatcher;

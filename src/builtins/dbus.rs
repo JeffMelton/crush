@@ -1,5 +1,5 @@
 use crate::lang::argument::{Argument, column_names};
-use crate::lang::ast::location::Location; // kept for tests below that reference Location in signatures
+ // kept for tests below that reference Location in signatures
 use crate::lang::ast::source::{Source, SourceType};
 use crate::lang::command::CrushCommand;
 use crate::lang::command::OutputType::*;
@@ -768,7 +768,7 @@ fn service_call(mut context: CommandContext) -> CrushResult<()> {
 )]
 struct Session {}
 
-fn session(mut context: CommandContext) -> CrushResult<()> {
+fn session(context: CommandContext) -> CrushResult<()> {
     let dbus = DBusThing::new(Connection::new_session()?);
     populate_bus(context, dbus)
 }
@@ -781,7 +781,7 @@ fn session(mut context: CommandContext) -> CrushResult<()> {
 )]
 struct System {}
 
-fn system(mut context: CommandContext) -> CrushResult<()> {
+fn system(context: CommandContext) -> CrushResult<()> {
     let dbus = DBusThing::new(Connection::new_system()?);
     populate_bus(context, dbus)
 }
