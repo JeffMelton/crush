@@ -99,7 +99,7 @@ impl DBusThing {
         queue.push("/".to_string());
         let mut res = Vec::new();
         while !queue.is_empty() {
-            let path = queue.pop()?;
+            let path = queue.pop().ok_or("Empty queue")?;
             let sub_proxy = self.proxy(service, &path);
             let (intro_xml,): (String,) = sub_proxy.method_call(
                 "org.freedesktop.DBus.Introspectable", //&name,
@@ -441,7 +441,9 @@ fn deserialize(iter: &mut dbus::arg::Iter) -> CrushResult<Value> {
         ArgType::UInt64 => Value::Integer(iter.get::<u64>().ok_or("Unexpected type")? as i128),
         ArgType::Double => Value::Float(iter.get::<f64>().ok_or("Unexpected type")?),
         ArgType::Array => {
-            let mut sub = iter.recurse(ArgType::Array)?;
+            let mut sub = iter
+                .recurse(ArgType::Array)
+                .ok_or("Unexpected DBus message structure")?;
 
             if sub.arg_type() == ArgType::DictEntry {
                 let mut res = Vec::new();
@@ -531,7 +533,9 @@ fn deserialize(iter: &mut dbus::arg::Iter) -> CrushResult<Value> {
             }
         }
         ArgType::Variant => {
-            let mut sub = iter.recurse(ArgType::Variant)?;
+            let mut sub = iter
+                .recurse(ArgType::Variant)
+                .ok_or("Unexpected DBus message structure")?;
             match deserialize(&mut sub) {
                 Ok(value) => {
                     sub.next();
@@ -550,7 +554,9 @@ fn deserialize(iter: &mut dbus::arg::Iter) -> CrushResult<Value> {
         ArgType::DictEntry => panic!("Invalid location for DictEntry"),
         ArgType::UnixFd => panic!("unimplemented"),
         ArgType::Struct => {
-            let mut sub = iter.recurse(ArgType::Struct)?;
+            let mut sub = iter
+                .recurse(ArgType::Struct)
+                .ok_or("Unexpected DBus message structure")?;
             let mut res = Vec::new();
             loop {
                 match deserialize(&mut sub) {
@@ -633,7 +639,10 @@ struct ServiceCall {
 fn filter_object(mut input: Vec<DBusObject>, filter: Value) -> CrushResult<DBusObject> {
     let mut res: Vec<_>;
     match &filter {
-        Value::File(p) => res = input.drain(..).filter(|o| &o.path == p.to_str()?).collect(),
+        Value::File(p) => {
+            let s = p.to_str().ok_or("Invalid unicode path")?;
+            res = input.drain(..).filter(|o| &o.path == s).collect()
+        }
         Value::Glob(p) => res = input.drain(..).filter(|o| p.matches(&o.path)).collect(),
         Value::Regex(_, re) => res = input.drain(..).filter(|o| re.is_match(&o.path)).collect(),
         _ => return error("Invalid filter type"),
