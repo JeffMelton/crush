@@ -1,5 +1,6 @@
 use crate::lang::argument::{Argument, column_names};
-use crate::lang::ast::location::Location;
+use crate::lang::ast::location::Location; // kept for tests below that reference Location in signatures
+use crate::lang::ast::source::{Source, SourceType};
 use crate::lang::command::CrushCommand;
 use crate::lang::command::OutputType::*;
 use crate::lang::data::dict::Dict;
@@ -19,6 +20,7 @@ use std::iter::Peekable;
 use std::ops::Deref;
 use std::str::Chars;
 use std::time::Duration;
+use std::sync::Arc;
 
 struct DBusThing {
     connection: Connection,
@@ -67,11 +69,12 @@ impl DBusThing {
             return error("Wrong number of arguments returned from DBUS call");
         }
 
+        // Build a dummy Source to satisfy Argument::new (it clones the Source internally)
+        let fake_source = Source::new(SourceType::Input, Arc::<str>::from(""));
         let values_as_arguments = values
             .drain(..)
             .zip(output_arguments.drain(..))
-            // Fake location, only needed to call the column_names function
-            .map(|(value, arg)| Argument::new(arg.name.clone(), value, Location::new(0, 0)))
+            .map(|(value, arg)| Argument::new(arg.name.clone(), value, &fake_source))
             .collect::<Vec<_>>();
 
         let mut names = column_names(&values_as_arguments);
