@@ -45,8 +45,8 @@ aggregate and group rows of data.
     fox   711 2019-10-03 14:19:46 +0200 file      crush.iml
     ...
 
-    # Filter to only show directories
-    crush# files | where {$type == directory}
+    # Filter to only show directories (wrap in parentheses to enter expression mode)
+    crush# files | where {( $type == directory )}
     user size  modified                  type      file
     fox  4_096 2019-11-22 21:56:30 +0100 directory target
     fox  4_096 2020-02-22 11:50:12 +0100 directory tests
